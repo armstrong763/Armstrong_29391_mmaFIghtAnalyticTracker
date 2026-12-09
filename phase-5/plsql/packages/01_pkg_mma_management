@@ -1,0 +1,69 @@
+-- Nzabarinda Ishimwe Armstrong | ID: 29391 | Group C
+-- Project: mmafightAnalyticTracker | Phase 5
+-- File: 01_pkg_mma_management.sql
+-- PDB: FREEPDB1
+-- Package wraps all Phase 5 procedures + functions in one API
+
+CREATE OR REPLACE PACKAGE pkg_mma_management AS
+    PROCEDURE register_fighter(
+        p_name       IN FIGHTER.NAME%TYPE,
+        p_nickname   IN FIGHTER.NICKNAME%TYPE,
+        p_country    IN FIGHTER.COUNTRY%TYPE,
+        p_weight_class IN FIGHTER.WEIGHT_CLASS%TYPE,
+        p_fighter_id OUT FIGHTER.FIGHTER_ID%TYPE);
+    PROCEDURE schedule_fight(
+        p_fighter_id IN FIGHT.FIGHTER_ID%TYPE,
+        p_opponent   IN FIGHT.OPPONENT_NAME%TYPE,
+        p_weight_class IN FIGHT.WEIGHT_CLASS%TYPE,
+        p_purse      IN FIGHT.PURSE_AMOUNT%TYPE,
+        p_fight_date IN FIGHT.FIGHT_DATE%TYPE,
+        p_fight_id   OUT FIGHT.FIGHT_ID%TYPE);
+    PROCEDURE process_fight_result(
+        p_fight_id IN FIGHT.FIGHT_ID%TYPE,
+        p_result   IN OUT VARCHAR2);
+    FUNCTION fighter_win_rate(p_fighter_id IN FIGHT.FIGHTER_ID%TYPE) RETURN NUMBER;
+    FUNCTION total_purse(p_fighter_id IN FIGHT.FIGHTER_ID%TYPE) RETURN NUMBER;
+END pkg_mma_management;
+/
+
+CREATE OR REPLACE PACKAGE BODY pkg_mma_management AS
+    PROCEDURE register_fighter(
+        p_name       IN FIGHTER.NAME%TYPE,
+        p_nickname   IN FIGHTER.NICKNAME%TYPE,
+        p_country    IN FIGHTER.COUNTRY%TYPE,
+        p_weight_class IN FIGHTER.WEIGHT_CLASS%TYPE,
+        p_fighter_id OUT FIGHTER.FIGHTER_ID%TYPE) IS
+    BEGIN
+        p_register_fighter(p_name, p_nickname, p_country, p_weight_class, p_fighter_id);
+    END register_fighter;
+
+    PROCEDURE schedule_fight(
+        p_fighter_id IN FIGHT.FIGHTER_ID%TYPE,
+        p_opponent   IN FIGHT.OPPONENT_NAME%TYPE,
+        p_weight_class IN FIGHT.WEIGHT_CLASS%TYPE,
+        p_purse      IN FIGHT.PURSE_AMOUNT%TYPE,
+        p_fight_date IN FIGHT.FIGHT_DATE%TYPE,
+        p_fight_id   OUT FIGHT.FIGHT_ID%TYPE) IS
+    BEGIN
+        p_schedule_fight(p_fighter_id, p_opponent, p_weight_class, p_purse, p_fight_date, p_fight_id);
+    END schedule_fight;
+
+    PROCEDURE process_fight_result(
+        p_fight_id IN FIGHT.FIGHT_ID%TYPE,
+        p_result   IN OUT VARCHAR2) IS
+    BEGIN
+        p_process_fight_result(p_fight_id, p_result);
+    END process_fight_result;
+
+    FUNCTION fighter_win_rate(p_fighter_id IN FIGHT.FIGHTER_ID%TYPE) RETURN NUMBER IS
+    BEGIN
+        RETURN fn_fighter_win_rate(p_fighter_id);
+    END fighter_win_rate;
+
+    FUNCTION total_purse(p_fighter_id IN FIGHT.FIGHTER_ID%TYPE) RETURN NUMBER IS
+    BEGIN
+        RETURN fn_total_purse_by_fighter(p_fighter_id);
+    END total_purse;
+END pkg_mma_management;
+/
+SHOW ERRORS
