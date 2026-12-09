@@ -22,11 +22,15 @@ BEGIN
         RAISE_APPLICATION_ERROR(-20022, 'Result must be WIN, LOSS or DRAW.');
     END IF;
 
-    UPDATE FIGHT
-    SET STATUS = 'COMPLETED'
-    WHERE FIGHT_ID = p_fight_id;
+    IF p_result = 'WIN' THEN
+        p_result := 'WON';
+    ELSIF p_result = 'LOSS' THEN
+        p_result := 'LOST';
+    END IF;
 
-    p_result := 'COMPLETED - ' || p_result;
+    UPDATE FIGHT
+    SET STATUS = p_result
+    WHERE FIGHT_ID = p_fight_id;
 
     DBMS_OUTPUT.PUT_LINE('Fight ' || p_fight_id || ' processed: ' || p_result);
 
